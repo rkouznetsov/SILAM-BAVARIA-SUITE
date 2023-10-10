@@ -130,7 +130,7 @@ if [ ! -f $staticfile ]; then
 fi
 
 
-steplist="`seq -f %03.0f 1 45`"
+steplist="`seq -f %03.0f 1 48`"
 #steplist="`seq -f %03.0f 1 12`"
 #steplist="001 002 003 "
 
