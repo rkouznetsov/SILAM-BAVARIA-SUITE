@@ -16,7 +16,7 @@ if [ $fch -lt 2 ]; then
     echo $msg
     echo $msg1
 
-    echo "$msg " | mailx -s "getCOSMO.sh failed  for Bavaria at Haze"  $MAILTO
+    echo "$msg " | $mail -s "getCOSMO.sh failed  for Bavaria at Haze"  $MAILTO
 fi
 
 # -k to ugnore the failure of ssl sertificte
@@ -118,7 +118,7 @@ if [ ! -f $staticfile ]; then
   if [ $itry -ge 9 ]; then
     msg="Failed static after 9 tries"
     echo $msg
-    echo "$msg " | mailx -s "getCOSMO.sh failed  for Bavaria at Haze"  $MAILTO
+    echo "$msg " | $mail -s "getCOSMO.sh failed  for Bavaria at Haze"  $MAILTO
     exit 255
   fi
   lbzip2 -dc ${filepref}${fcdate}_*.grib2.bz2 > $base.tmp
@@ -178,7 +178,7 @@ for step in $steplist; do
     if [ $itry -ge 9 ]; then
       msg="Failed 3D after 9 tries"
       echo $msg
-      echo "$msg " | mailx -s "getCOSMO.sh failed  for Bavaria at Haze"  $MAILTO
+      echo "$msg " | $mail -s "getCOSMO.sh failed  for Bavaria at Haze"  $MAILTO
       exit 255
     fi
     cat ${pref_3d}${fcdate}_${step}_*.grib2.bz2 | lbzip2 -dvc > $base
@@ -210,7 +210,7 @@ for step in $steplist; do
     if [ $itry -ge 9 ]; then
       msg="Failed sfc after 9 tries"
       echo $msg
-      echo "$msg " | mailx -s "getCOSMO.sh failed  for Bavaria at Haze"  $MAILTO
+      echo "$msg " | $mail -s "getCOSMO.sh failed  for Bavaria at Haze"  $MAILTO
       exit 255
     fi
     cat  ${filepref}${fcdate}_*.grib2.bz2 | lbzip2 -dvc > $base.tmp 
@@ -254,7 +254,7 @@ for step in $steplist; do
     if [ $itry -ge 9 ]; then
       msg="Failed soil after 9 tries"
       echo $msg
-      echo "$msg " | mailx -s "getCOSMO.sh failed  for Bavaria at Haze"  $MAILTO
+      echo "$msg " | $mail -s "getCOSMO.sh failed  for Bavaria at Haze"  $MAILTO
       exit 255
     fi
    

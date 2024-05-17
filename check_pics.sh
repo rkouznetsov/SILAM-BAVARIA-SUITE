@@ -24,7 +24,7 @@ if [ ! -f $testfile ] ; then
    echo
    echo ====================================================================
 
-   echo "$msg " | mailx -s "Model run incomplete for Bavaria at Haze" $MAILTO
+   echo "$msg " | $mail -s "Model run incomplete for Bavaria at Haze" $MAILTO
    exit 0 # Do not break the suite
 
 fi
