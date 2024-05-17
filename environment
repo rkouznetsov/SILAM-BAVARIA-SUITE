@@ -7,6 +7,8 @@ export scriptdir
 
 export fctype=pollen
 
+export pollenversion=5_9
+
 export COSMO_PATH=${scriptdir}/COSMO-meteo
 export ICON_PATH=${scriptdir}/ICON-d2-meteo
 export METEO_DIR=${ICON_PATH}
@@ -21,7 +23,7 @@ if [ -n "${ECF_NAME}" ]; then
   echo "Running form ecflow"
   export progresscmd="ecflow_client --meter=progress"
   #export MAILTO="rostislav.kouznetsov@fmi.fi,mikhail.sofiev@fmi.fi"
-  export MAILTO="rostislav.kouznetsov@fmi.fi,Evgeny.Kadantsev@fmi.fi"
+  export MAILTO="rostislav.kouznetsov@fmi.fi,Evgeny.Kadantsev@fmi.fi,anders.stangel@fmi.fi"
 
 else
   echo "Running standalone: no mail!"
@@ -42,6 +44,16 @@ export maxhours=48
 
 
 export PUTLOGOCMDPOLLEN="composite  -geometry  +70+515  $scriptdir/grads/fmi-logo-60x30a.png"
+
+echo Environment for SILAM Bavarian suite
+echo ""
+echo fcdate=$fcdate, fchour=$fchour
+echo pollenversion=$pollenversion
+echo MAILTO=$MAILTO
+echo OUTPUTDIR=$OUTPUTDIR
+echo ""
+echo Good luck with the run!
+
 ##export PUTLOGOCMDPOLLEN="composite  -geometry  +70+360  $scriptdir/../common/fmi-logo-60x30a.png"
 #export PUTLOGOCMDPOLLEN="composite  -geometry  +40+460  $scriptdir/../common/FMI_EAN_logo_vert.png"
 # Special logo for aqi and pollen index pictures
