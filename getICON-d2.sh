@@ -7,33 +7,37 @@ set -u
 set -e
 #set -x 
 
-fcdate=`date -u -d "3 hours ago" +%Y%m%d%H`
+## Same 48 hours each, just reset it to last midnight...
+fcdate=`date -u -d "3 hours ago" +%Y%m%d00`
 
+#fcdate=2026120312
+#
 fch=`echo $fcdate |cut -b 9-10`
-if [ $fch -lt 2 ]; then
-  msg="$fch is less than 2 hours sonce the forecast lead time."
-  msg1="The DWD directory might be updating now. Please try latar."
-    echo $msg
-    echo $msg1
 
-    echo "$msg " | $mail -s "getCOSMO.sh failed  for Bavaria at Haze"  $MAILTO
-fi
+### FIXME Nonsense check..
+###if [ $fch -lt 2 ]; then
+###  msg="$fch is less than 2 hours since the forecast lead time."
+###  msg1="The DWD directory might be updating now. Please try latar."
+###    echo $msg
+###    echo $msg1
+###
+###    echo "$msg " | $mail -s "getICON-d2.sh failed  for Bavaria at Haze"  $MAILTO
+###fi
 
 # -k to ugnore the failure of ssl sertificte
-curl="curl -s -f --connect-timeout 5 --max-time 10 --retry 5 --retry-delay 2 --retry-max-time 70"
-#curl="curl -k -s -f --connect-timeout 5 --max-time 10 --retry 5 --retry-delay 2 --retry-max-time 70"
+# curl="curl -s -f --connect-timeout 5 --max-time 10 --retry 5 --retry-delay 2 --retry-max-time 70"
+curl="curl -k -s -f --connect-timeout 5 --max-time 10 --retry 5 --retry-delay 2 --retry-max-time 70"
 
-#fcdate=2019120512
 
-#03 H is the longest forecast
-fch=03
-fcdate=`echo $fcdate |cut -b 1-8`${fch}
+ymdh=`echo $fcdate |cut -b 1-8`
+urldate=`date -u -d $ymdh +%Y-%m-%d`T${fch}%3A00
+
+
 
 
 echo  fcdate=$fcdate
-#https://opendata.dwd.de/weather/nwp/icon-d2/grib/03/alb_rad/icon-d2_germany_regular-lat-lon_single-level_2021021103_000_2d_alb_rad.grib2.bz2
 
-urlpref=https://opendata.dwd.de/weather/nwp/icon-d2/grib/${fch}
+urlpref=https://opendata.dwd.de/weather/nwp/v1/m/icon-d2/p
 
 
 outdir=$ICON_PATH/$fcdate
@@ -50,14 +54,14 @@ cd $scratchdir
 
 ncurls=60
 
-var3d="clc p qv t tke u v w"
+var3d="CLC P QV T TKE U V W"
 
 
-staticvar="fr_lake fr_land fr_ice hsurf soiltyp plcov lai rootdp depth_lk"
-staticvarnn="soiltyp"
+staticvar="FR_LAKE FR_LAND FR_ICE HSURF SOILTYP PLCOV LAI ROOTDP DEPTH_LK"
+staticvarnn="sOILTYP"
 staticnotuse="elat elon clat clon"
 
-static3d="hhl"
+static3d="HHL"
 
 
 
@@ -66,26 +70,22 @@ fi #Geopotential at pressure level
 relhum  # Rh @pressure level
 "
 
-#varsfc="alb_rad alhfl_s asob_s asob_t aswdifd_s aswdifu_s aswdir_s cape_con cape_ml clch clcl clcm clct clct_mod cldepth fr_ice h_snow hbas_con htop_con htop_dc hzerocl pmsl ps qv_s rain_con rain_gsp relhum_2m rho_snow snow_con snow_gsp t_2m t_g t_snow td_2m tmax_2m tmin_2m tot_prec u_10m v_10m vmax_10m w_snow ww z0 "
-varsfc="alb_rad alhfl_s apab_s ashfl_s asob_s asob_t aswdifd_s aswdifu_s aswdir_s athb_s athb_t aumfl_s avmfl_s c_t_lk cape_ml ceiling cin_ml  clch clcl clcm clct clct_mod cldepth dbz_850 dbz_cmax echotop freshsnw grau_gsp h_ice h_ml_lk h_snow hbas_sc htop_sc htop_dc hzerocl lpi lpi_max mh pmsl ps qv_s rain_con rain_gsp relhum_2m rho_snow runoff_g runoff_s sdi_2 snow_con snow_gsp snowc snowlmt synmsg_bt_cl_ir10.8 synmsg_bt_cl_wv6.2 t_2m t_bot_lk t_g t_ice t_mnw_lk t_snow t_wml_lk tcond10_mx tcond_max td_2m tmax_2m tmin_2m tot_prec tqc tqc_dia tqg tqi tqi_dia tqr tqs tqv tqv_dia twater u_10m v_10m vmax_10m w_i w_snow ww z0 "
-#varsfc="alb_rad alhfl_s apab_s ashfl_s asob_s asob_t aswdifd_s aswdifu_s aswdir_s athb_s athb_t aumfl_s avmfl_s c_t_lk cape_ml ceiling cin_ml clc clch clcl clcm clct clct_mod cldepth dbz_850 dbz_cmax echotop freshsnw grau_gsp h_ice h_ml_lk h_snow hbas_sc htop_sc htop_dc hzerocl lpi lpi_max mh pmsl ps qv_s rain_con rain_gsp relhum_2m rho_snow runoff_g runoff_s sdi_2 snow_con snow_gsp snowc snowlmt synmsg_bt_cl_ir10.8 synmsg_bt_cl_wv6.2 t_2m t_bot_lk t_g t_ice t_mnw_lk t_snow t_wml_lk tch tcm tcond10_mx tcond_max td_2m tmax_2m tmin_2m tot_prec tqc tqc_dia tqg tqi tqi_dia tqr tqs tqv tqv_dia twater u_10m v_10m vmax_10m w_i w_snow ww z0 "
-
-#varsfc="alb_rad alhfl_s ashfl_s asob_s asob_t aswdifd_s aswdifu_s aswdir_s cape_ml cin_ml  clch clcl clcm clct clct_mod cldepth dbz_850 dbz_cmax  grau_gsp h_snow hzerocl  mh  pmsl prs_gsp ps  qv_s relhum_2m rho_snow rootdp runoff_g runoff_s sdi_1 sdi_2 snow_gsp snowlmt t_2m t_g t_s t_snow  tch tcm td_2m tot_prec u_10m v_10m w_snow  ww z0"
+varsfc="ALB_RAD ALHFL_S APAB_S ASHFL_S ASOB_S ASOB_T ASWDIFD_S ASWDIFU_S ASWDIR_S ATHB_S ATHB_T AUMFL_S AVMFL_S C_T_LK CAPE_ML CEILING CIN_ML  CLCH CLCL CLCM CLCT CLCT_MOD CLDEPTH DBZ_850 DBZ_CMAX FRESHSNW GRAU_GSP H_ICE H_ML_LK H_SNOW HBAS_SC HTOP_SC HTOP_DC HZEROCL LPI LPI_MAX MH PMSL PS QV_S RAIN_CON RAIN_GSP RELHUM_2M RHO_SNOW RUNOFF_G RUNOFF_S SDI_2 SNOW_CON SNOW_GSP SNOWC SNOWLMT SYNMSG_BT_CL_IR10.8 SYNMSG_BT_CL_WV6.2 T_2M T_BOT_LK T_G T_ICE T_MNW_LK T_SNOW T_WML_LK TCOND10_MX TCOND_MAX TD_2M TMAX_2M TMIN_2M TOT_PREC TQC TQC_DIA TQG TQI TQI_DIA TQR TQS TQV TQV_DIA TWATER U_10M V_10M VMAX_10M W_I W_SNOW WW Z0 "
 
 varsoil=""
-for soillev in 0 1 3 9 27 81 243 729; do ###Layers in soil
-  varsoil="$varsoil ${soillev}_w_so ${soillev}_w_so_ice ${soillev}_smi"
+for soillev in 0.0 0.01 0.03 0.09 0.27 0.81 2.43 7.29 ; do ###Layers in soil
+  varsoil="$varsoil ${soillev}_W_SO ${soillev}_W_SO_ICE ${soillev}_SMI"
 done
-for soillev in 0 2 6 18 54 162 486 1458; do  ##levels in soil
-  varsoil="$varsoil ${soillev}_t_so"
+for soillev in 0.0 0.005 0.02 0.06 0.18 0.54 1.62 4.86 14.58; do  ##levels in soil
+  varsoil="$varsoil ${soillev}_T_SO"
 done
 
 
-pref_static=icon-d2_germany_regular-lat-lon_time-invariant_
-pref_3d=icon-d2_germany_regular-lat-lon_model-level_
-pref_3dh=icon-d2_germany_regular-lat-lon_hybrid-level_
-pref_sfc=icon-d2_germany_regular-lat-lon_single-level_
-pref_soil=icon-d2_germany_regular-lat-lon_soil-level_
+pref_static=icon-d2_germany_time-invariant_
+pref_3d=icon-d2_germany_model-level_
+pref_3dh=icon-d2_germany_hybrid-level_
+pref_sfc=icon-d2_germany_single-level_
+pref_soil=icon-d2_germany_soil-level_
 #cutgrib="cdo sellonlatbox,32.2,43,50.2,62" 
 
 #export https_proxy=http://wwwproxy.fmi.fi:8080
@@ -97,96 +97,86 @@ if [ ! -f $staticfile ]; then
   for itry in `seq 1 10`; do
     for v in $staticvar; do
       V=$v #`echo $v | tr  '[:lower:]' '[:upper:]'`
-      destfile=${filepref}${fcdate}_000_0_${V}.grib2.bz2
+      destfile=${filepref}${fcdate}_000_0_${V}.grib2
       [ -s $destfile  ] && continue
-
-      echo "$curl $urlpref/$v/$destfile -o ${destfile}.tmp && mv ${destfile}.tmp ${destfile} && echo ${destfile} Done, try $itry || echo ${destfile} Failed, try $itry.."
-      >&2 echo "curl --verbose   -f $urlpref/$v/$destfile -o $destfile"
-    done |xargs -P $ncurls  -I XXX sh -c "XXX"
-    base=`basename $staticfile`
-    nmsg=`ls ${filepref}${fcdate}_*.grib2.bz2| wc -w` 
-#https://opendata.dwd.de/weather/nwp/icon-d2/grib/03/plcov/icon-d2_germany_regular-lat-lon_time-invariant_2021021103_000_0_plcov.grib2.bz2
-#https://opendata.dwd.de/weather/nwp/icon-d2/grib/03/plcov/icon-d2_germany_regular-lat-lon_time-invariant_2021021103_plcov.grib2.bz2
+      url=$urlpref/$v/r/${urldate}/s/PT000H00M.grib2
+      echo "$curl $url -o ${destfile}.tmp && mv ${destfile}.tmp ${destfile} && echo ${destfile} Done, try $itry || echo ${destfile} Failed, try $itry.."
+      if [ $itry -eq 10 ]; then 
+        >&2 echo "Missing $destfile from $url" 
+      fi
+    done |xargs -P $ncurls  -I {} sh -c "{}"
+    nmsg=`ls ${filepref}${fcdate}_*.grib2| wc -w` 
     if [ $nmsg ==  9 ]; then
       break
     else
       echo  "nfiles =  $nmsg Retry $itry"
-
     fi
-    #nmsg=`grib_ls $base.tmp |grep "total messages" |awk '{print $1;}'`
   done
   if [ $itry -ge 9 ]; then
     msg="Failed static after 9 tries"
     echo $msg
-    echo "$msg " | $mail -s "getCOSMO.sh failed  for Bavaria at Haze"  $MAILTO
+    echo "$msg " | $mail -s "getICON-d2.sh failed  for Bavaria at Haze"  $MAILTO
     exit 255
   fi
-  lbzip2 -dc ${filepref}${fcdate}_*.grib2.bz2 > $base.tmp
-  rm ${filepref}${fcdate}_*.grib2.bz2
-  
-  grib_set -s packingType=grid_ccsds $base.tmp $base
-  rm $base.tmp 
-  mv $base $staticfile
+  cat ${filepref}${fcdate}_*.grib2 > $staticfile.tmp
+  mv $staticfile.tmp $staticfile
+  rm ${filepref}${fcdate}_*.grib2
 fi
-
 
 steplist="`seq -f %03.0f 1 48`"
 #steplist="`seq -f %03.0f 1 12`"
 #steplist="001 002 003 "
 
 for step in $steplist; do
-  file3dh=$outdir/${pref_3dh}${fcdate}+${step}.grib2 #final file in hybrid
   file3d=$outdir/${pref_3d}${fcdate}+${step}.grib2
-  if [ ! -f $file3dh ]; then 
+  if [ ! -f $file3d ]; then 
     echo Getting stuff to `pwd`
     for itry in `seq 1 10`; do
       for v in $var3d; do
         V=$v #`echo $v | tr  '[:lower:]' '[:upper:]'`
-#        https://opendata.dwd.de/weather/nwp/icon-d2/grib/03/u/icon-d2_germany_regular-lat-lon_model-level_2021021103_001_44_U.grib2.bz2
-
-#        https://opendata.dwd.de/weather/nwp/icon-d2/grib/03/u/icon-d2_germany_regular-lat-lon_model-level_2021021103_010_3_u.grib2.bz2
         maxlev=65
-        [ "$V" == "w" ] && maxlev=66
+        [ "$V" == "W" ] && maxlev=66
         for lev in `seq 1 $maxlev`; do
-          destfile=${pref_3d}${fcdate}_${step}_${lev}_${V}.grib2.bz2
+          destfile=${pref_3d}${fcdate}_${step}_${lev}_${V}.grib2
           [ -s $destfile  ] && continue
-          
+#          https://opendata.dwd.de/weather/nwp/v1/m/icon-d2/p/CLC/lvt1/150/lv1/13/r/2026-12-03T21%3A00/s/PT002H00M.grib2
+          url=$urlpref/$v/lvt1/150/lv1/${lev}/r/${urldate}/s/PT${step}H00M.grib2
           patchfile=$scriptdir/`basename ${destfile}`
-          [ -f $patchfile ] && cp $patchfile ${destfile} && continue ### FIXME A hook to pick up a patch from $scriptdir
+          [ -f $patchfile ] && cp $patchfile ${destfile} && continue ### FIXME A hook to pick up a patch from $scriptdir Stil uses BZ2
 # patch for missing file           
 #          if [ $itry -gt 3 ]; then 
-#            if [ $destfile == "icon-d2_germany_regular-lat-lon_model-level_2021102003_015_63_tke.grib2.bz2" ]; then
-#              moldfile=icon-d2_germany_regular-lat-lon_model-level_2021102003_015_62_tke.grib2.bz2
-#              destbase=`basename  $destfile .bz2` 
+#            if [ $destfile == "icon-d2_germany_regular-lat-lon_model-level_2021102003_015_63_tke.grib2" ]; then
+#              moldfile=icon-d2_germany_regular-lat-lon_model-level_2021102003_015_62_tke.grib2
+#              destbase=`basename  $destfile` 
 #              echo "lbzip2 -dc $moldfile > delme && grib_set -s scaledValueOfFirstFixedSurface=63  delme $destbase && lbzip2 $destbase  && rm delme && echo Recovered $destfile"
 #              continue
 #            fi
 #          fi 
-          echo "$curl $urlpref/$v/$destfile -o ${destfile}.tmp && mv ${destfile}.tmp ${destfile} && echo ${destfile} Done, try $itry || echo ${destfile} Failed, try $itry.."
+          echo "$curl $url -o ${destfile}.tmp && mv ${destfile}.tmp ${destfile} && echo ${destfile} Done, try $itry || echo ${destfile} Failed, try $itry.."
+          if [ $itry -eq 10 ]; then 
+            >&2 echo "Missing $patchfile from $url" 
+          fi
         done
-      done | xargs -P $ncurls -I XXX  sh -c "XXX" || echo Some curls for $file3dh failed
+      done | xargs -P $ncurls -I {}  sh -c "{}" || echo Some curls for $file3dh failed
       
-      base=`basename $file3dh`
-      nmsg=`ls ${pref_3d}${fcdate}_${step}_*.grib2.bz2|wc -w`
+      nmsg=`ls ${pref_3d}${fcdate}_${step}_*.grib2|wc -w`
       if [ $nmsg ==  521 ]; then
         break
       else
-        echo  "nmsg =  $nmsg Retry $itry"
+        echo  "nmsg =  $nmsg  iSleeping 10s bfore etry $itry"
+        sleep 10
       fi
       # nmsg=`grib_ls $file3d.tmp |grep "total messages" |awk '{print $1;}'`
     done
     if [ $itry -ge 9 ]; then
       msg="Failed 3D after 9 tries"
       echo $msg
-      echo "$msg " | $mail -s "getCOSMO.sh failed  for Bavaria at Haze"  $MAILTO
+      echo "$msg " | $mail -s "getICON-d2.sh failed  for Bavaria at Haze"  $MAILTO
       exit 255
     fi
-    cat ${pref_3d}${fcdate}_${step}_*.grib2.bz2 | lbzip2 -dvc > $base
-    grib_set -w edition=2 -s packingType=grid_ccsds  $base $file3d.tmp
+    cat ${pref_3d}${fcdate}_${step}_*.grib2 >$file3d.tmp
     mv $file3d.tmp $file3d
-    rm ${pref_3d}${fcdate}_*.grib2.bz2
-    $scriptdir/tools/ICON-d2-2hybrid $file3d $base
-    mv $base $file3dh
+    rm ${pref_3d}${fcdate}_${step}_*.grib2
   fi
 
   filepref=$pref_sfc
@@ -194,13 +184,16 @@ for step in $steplist; do
   if [ ! -f $filesfc ]; then
     for itry in `seq 1 10`; do
       for v in $varsfc; do
-        V=$v #`echo $v | tr  '[:lower:]' '[:upper:]'`
-          destfile=${filepref}${fcdate}_${step}_2d_${V}.grib2.bz2
-          [ -f $destfile ] || echo "$curl $urlpref/$v/$destfile -o $destfile.tmp && mv ${destfile}.tmp ${destfile}"
-      done | xargs -P $ncurls -t -I XXX sh -c "XXX" || echo Some curls for $filesfc failed
-      base=`basename $filesfc`
-      nmsg=`ls ${filepref}${fcdate}_${step}_*.grib2.bz2|wc -w`
-      if [ $nmsg ==  84 ]; then
+        destfile=${filepref}${fcdate}_${step}_2d_${v}.grib2
+        [ -s $destfile ] && continue
+        url=$urlpref/$v/r/${urldate}/s/PT${step}H00M.grib2
+        echo "$curl $url -o $destfile.tmp && mv ${destfile}.tmp ${destfile}"
+        if [ $itry -eq 10 ]; then 
+          >&2 echo "Missing $destfile from $url" 
+        fi
+      done | xargs -P $ncurls -I {} sh -c "{}" || echo Some curls for $filesfc failed
+      nmsg=`ls ${filepref}${fcdate}_${step}_*.grib2|wc -w`
+      if [ $nmsg ==  83 ]; then
         break
       else
         echo  "nmsg_sfc =  $nmsg Retry $itry"
@@ -210,68 +203,56 @@ for step in $steplist; do
     if [ $itry -ge 9 ]; then
       msg="Failed sfc after 9 tries"
       echo $msg
-      echo "$msg " | $mail -s "getCOSMO.sh failed  for Bavaria at Haze"  $MAILTO
+      echo "$msg " | $mail -s "getICON-d2.sh failed  for Bavaria at Haze"  $MAILTO
       exit 255
     fi
-    cat  ${filepref}${fcdate}_*.grib2.bz2 | lbzip2 -dvc > $base.tmp 
-    rm ${filepref}${fcdate}_*.grib2.bz2
-    # get rid of 15-min steps
-    stepmin=`expr ${step} \* 60`
-
-    grib_set -w stepRange=${stepmin} -S -s packingType=grid_ccsds $base.tmp $base
-    grib_set -w stepRange=0-${stepmin} -S -s packingType=grid_ccsds $base.tmp $base.cum
-    cat $base.cum >> $base
-    rm $base.tmp $base.cum
-    mv $base $filesfc
-
+    cat  ${filepref}${fcdate}_*.grib2 > $filesfc.tmp
+    mv $filesfc.tmp $filesfc
+    rm ${filepref}${fcdate}_*.grib2
   fi
 
-  if [ $step -gt 27 ]; then
-    echo Soil-level disabled for step $step
-    continue
-  fi
 
   filepref=$pref_soil
   filesoil=$outdir/${filepref}${fcdate}+${step}.grib2
   if [ ! -f $filesoil ]; then
     for itry in `seq 1 10`; do
       for v in $varsoil; do
-        V=$v #`echo $v | tr  '[:lower:]' '[:upper:]'`
-          destfile=${filepref}${fcdate}_${step}_${V}.grib2.bz2
-          vtmp=`echo $v| sed -e 's/.*_w_so/w_so/' -e 's/.*_t_so/t_so/'`  ##Cut soil level from varname
-          [ -f $destfile ] || echo "$curl $urlpref/$vtmp/$destfile -o $destfile.tmp && mv ${destfile}.tmp ${destfile}"
-      done | xargs -P $ncurls -t -I XXX sh -c "XXX" || echo Some curls for $filesoil failed
+        destfile=${filepref}${fcdate}_${step}_${v}.grib2
+        vtmp=`echo $v| sed -e 's/.*_W_SO/W_SO/' -e 's/.*_T_SO/T_SO/' -e 's/.*_SMI/SMI/' `  ##Cut soil level from varname
+        lev=`echo $v| sed -e 's/_.*//'`
+#        https://opendata.dwd.de/weather/nwp/v1/m/icon-d2/p/T_SO/lvt1/106/lv1/1.62/r/2026-12-03T18%3A00/s/PT001H00M.grib2
+        url=$urlpref/$vtmp/lvt1/106/lv1/${lev}/r/${urldate}/s/PT${step}H00M.grib2
+        [ -f $destfile ] && continue
+        echo "$curl $url -o $destfile.tmp && mv ${destfile}.tmp ${destfile}"
+        if [ $itry -eq 10 ]; then 
+          >&2 echo "Missing $destfile from $url" 
+        fi
 
-      base=`basename $filesoil .bz2`
-      nmsg=`ls ${filepref}${fcdate}_${step}_*.grib2.bz2|wc -w`
-      if [ $nmsg ==  24 ]; then
+      done | xargs -P $ncurls -I {} sh -c "{}" || echo Some curls for $filesoil failed
+
+      nmsg=`ls ${filepref}${fcdate}_${step}_*.grib2|wc -w`
+      if [ $nmsg == 33 ]; then
         break
       else
         echo  "nmsg_soil =  $nmsg Retry $itry"
       fi
       # nmsg=`grib_ls $file3d.tmp |grep "total messages" |awk '{print $1;}'`
+
     done
     if [ $itry -ge 9 ]; then
       msg="Failed soil after 9 tries"
       echo $msg
-      echo "$msg " | $mail -s "getCOSMO.sh failed  for Bavaria at Haze"  $MAILTO
+      echo "$msg " | $mail -s "getICON-d2.sh failed  for Bavaria at Haze"  $MAILTO
       exit 255
     fi
    
-    cat ${filepref}${fcdate}_*.grib2.bz2 | lbzip2 -dc> $base.tmp &&  rm ${filepref}${fcdate}_*.grib2.bz2
-    grib_set -s packingType=grid_ccsds $base.tmp $base
-    rm $base.tmp
-    mv $base $filesoil
+    cat ${filepref}${fcdate}_*.grib2 >$filesoil.tmp
+    mv $filesoil.tmp $filesoil
+    rm ${filepref}${fcdate}_*.grib2 
   fi
 done
 echo Cleanup..
 cd $scriptdir
 rm -rvf $scratchdir
 echo Done! 
-#https://opendata.dwd.de/weather/nwp/icon-d2/grib/03/z0/
-#icon-d2_germany_regular-lat-lon_single-level_2021021103_001_2d_z0.grib2.bz2
-#icon-d2_germany_regular-lat-lon_single-level_2021021103_045_2d_z0.grib2.bz2
 exit 0
-#
-icon-d2_germany_regular-lat-lon_soil-level_2021021103_001_0_t_so.grib2.bz2
-icon-d2_germany_regular-lat-lon_soil-level_2021021103_001_2d_0_t_so.grib2.bz2
